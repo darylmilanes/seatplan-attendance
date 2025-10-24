@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Class Seat Plan</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- SheetJS for Excel import/export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Class Seat Plan Attendance</h1>
+  </header>
+
+  <main>
+    <section id="controls">
+      <input type="file" id="fileInput" accept=".xlsx" />
+      <select id="sectionSelect" disabled>
+        <option value="">Select Section</option>
+      </select>
+      <button id="exportBtn" disabled>Export CSV</button>
+    </section>
+
+    <div id="legend">
+      <div class="legend-item"><span class="seat neutral"></span>Not marked</div>
+      <div class="legend-item"><span class="seat present"></span>Present</div>
+      <div class="legend-item"><span class="seat absent"></span>Absent</div>
+    </div>
+
+    <div id="seatContainer">
+      <div id="seatGrid" class="grid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Tap seats to toggle attendance. Data saves locally until you export.</p>
+  </footer>
+
+  <script src="script.js"></script>
+
+  <!-- Orientation modal: shown automatically in portrait via CSS -->
+  <div id="orientationModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-content">
+        <h3>Best viewed in landscape</h3>
+        <p>Please rotate your device to landscape orientation for the best experience.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glassmorphic confirmation modal -->
+  <div id="confirmModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-content">
+        <h3 id="confirmTitle">Confirm</h3>
+        <p id="confirmMessage">Are you sure?</p>
+        <div class="modal-actions">
+          <button id="confirmCancel" class="btn">Cancel</button>
+          <button id="confirmOk" class="btn primary">Load</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

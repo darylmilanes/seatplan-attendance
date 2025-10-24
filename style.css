@@ -1,0 +1,251 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #fafeff;
+  color: #333;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+header {
+  background: #004080;
+  color: #fafeff;
+  padding: 1rem;
+}
+
+#controls {
+  margin: 1rem 0;
+}
+
+/* Improved controls: file chooser, dropdown, export button */
+button, select, input[type="file"] {
+  margin: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  color: #06202b;
+  box-shadow: 0 6px 18px rgba(12,18,22,0.12);
+  backdrop-filter: blur(6px) saturate(110%);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* File input: modern browsers support ::file-selector-button for styling */
+input[type="file"] {
+  position: relative;
+  padding: 0;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+input[type="file"]::file-selector-button {
+  margin: 0 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  color: #06202b;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+
+input[type="file"]::file-selector-button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(8,12,20,0.12); }
+input[type="file"]::file-selector-button:active { transform: translateY(-1px) scale(0.995); }
+input[type="file"]:focus-visible::file-selector-button { outline: 3px solid rgba(99,102,241,0.14); outline-offset: 2px; }
+
+/* Select dropdown: remove native chrome arrow and add a subtle custom arrow */
+select {
+  padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2306202b' fill-opacity='0.85' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 8px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select:focus-visible { outline: 3px solid rgba(99,102,241,0.12); outline-offset: 3px; }
+
+/* Export button variant: glassy, prominent, pill-shaped */
+button.export, .export-button, #exportButton {
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(14,165,233,0.95), rgba(3,105,161,0.98));
+  color: white;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 10px 30px rgba(3,105,161,0.18), 0 2px 6px rgba(14,165,233,0.08) inset;
+  font-weight: 700;
+}
+button.export:hover, .export-button:hover, #exportButton:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(3,105,161,0.22); }
+button.export:active, .export-button:active, #exportButton:active { transform: translateY(-1px) scale(0.995); }
+button.export:focus-visible, .export-button:focus-visible, #exportButton:focus-visible { outline: 3px solid rgba(14,165,233,0.16); outline-offset: 3px; }
+
+@media (max-width:520px) { select { padding-right:2.2rem; } }
+
+:root {
+  --seat-width: clamp(64px, 9vw, 85px);
+  --seat-height: clamp(44px, 6.2vw, 70px);
+}
+
+#seatContainer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 1rem;
+}
+
+.grid {
+  display: grid;
+  /* 11 columns: 5 seats, aisle, 5 seats - each column uses seat width, rows use seat height */
+  grid-template-columns: repeat(11, var(--seat-width));
+  grid-auto-rows: var(--seat-height); /* uniform row height, shorter than previous */
+  gap: 0.6rem;
+  justify-content: start; /* align items to the left so horizontal scroll reaches leftmost seats */
+  align-content: start;
+  margin: 1rem auto;
+  width: max-content; /* allow the grid to be as wide as needed */
+  max-width: calc(100vw - 2rem); /* constrain visual width but allow scrolling */
+  max-height: 78vh; /* allow grid to expand but keep within viewport */
+  overflow-x: auto; /* allow horizontal scrolling to access leftmost seats */
+  overflow-y: auto; /* scroll if too tall */
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 1rem;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.grid::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.seat {
+  width: var(--seat-width);
+  height: var(--seat-height);
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10%;
+  /* responsive font size tuned to seat height so text remains readable */
+  font-size: clamp(10px, calc(var(--seat-height) * 0.28), 14px);
+  line-height: 1.05;
+  color: #222;
+  background-color: #e0e0e0;
+  border: 1px solid #ccc;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background 0.12s, transform 0.12s;
+  padding: 6px; /* slightly reduced padding to better fit shorter height */
+  overflow: hidden;
+  text-align: center;
+  white-space: normal; /* allow wrapping */
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.seat.present { background-color: #4caf50; color: white; }
+.seat.absent  { background-color: #f44336; color: white; }
+.seat.neutral { background-color: #e0e0e0; }
+
+.seat.aisle {
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none;
+}
+
+#legend {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+#legend .seat {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: 0; /* hide text inside the tiny square */
+  display: inline-block;
+  vertical-align: middle;
+  box-shadow: none;
+  margin-right: 8px;
+}
+
+/* Glassmorphic confirmation modal */
+.modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 1200; }
+.modal[aria-hidden="false"] { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(9,10,13,0.35); backdrop-filter: blur(6px); }
+.modal-panel { position: relative; z-index: 2; max-width: 92vw; width: 420px; margin: 1rem; }
+.modal-content {
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.1));
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 14px 40px rgba(8,12,20,0.45);
+  backdrop-filter: blur(10px) saturate(120%);
+  color: #f8fafc;
+  text-align: left;
+}
+.modal-content h3 { margin: 0 0 0.35rem 0; color: #e6eef9; font-size: 1.05rem; }
+.modal-content p { margin: 0 0 0.9rem 0; color: #fafeff; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.modal .btn { padding: 0.55rem 0.9rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.03); color: #e6eef9; cursor: pointer; }
+.modal .btn.primary { background: linear-gradient(180deg, rgba(14,165,233,0.95), rgba(3,105,161,0.98)); color: white; border: 1px solid rgba(255,255,255,0.12); }
+.modal .btn:focus { outline: 3px solid rgba(99,102,241,0.12); outline-offset: 2px; }
+
+/* Portrait advisory removed — allow full interaction in portrait. Keep orientation modal hidden by default. */
+#orientationModal { display: none !important; }
+
+/* Ensure smooth touch scrolling horizontally and vertically for the grid */
+.grid {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Responsive text scaling for small screens */
+@media (max-width: 520px) {
+  .seat {
+    font-size: clamp(9px, calc(var(--seat-height) * 0.22), 12px);
+    padding: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .seat {
+    font-size: clamp(8px, calc(var(--seat-height) * 0.20), 10px);
+    padding: 3px;
+  }
+}
+
+/* Hide the main document scrollbar but preserve scrolling */
+html, body {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
